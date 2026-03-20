@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Budget Tracker</title>
+</head>
+<body>
+
+  <h2>Budget Tracker</h2>
+
+  <div class="balance">
+    <h3>Balance: ₱<span id="balance">0</span></h3>
+  </div>
+
+  <div class="summary">
+    <div>
+      <h4>Income</h4>
+      <p id="income">₱0</p>
+    </div>
+    <div>
+      <h4>Expenses</h4>
+      <p id="expense">₱0</p>
+    </div>
+  </div>
+
+  <ul id="list" class="list"></ul>
+
+  <form id="form">
+    <input type="text" id="text" placeholder="Description" required>
+    <input type="number" id="amount" placeholder="Amount" required>
+    <button>Add Transaction</button>
+  </form>
+
+  <script>
+    const balance = document.getElementById('balance');
+    const income = document.getElementById('income');
+    const expense = document.getElementById('expense');
+    const list = document.getElementById('list');
+    const form = document.getElementById('form');
+    const text = document.getElementById('text');
+    const amount = document.getElementById('amount');
+
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+    function updateLocalStorage() {
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+    }
+
+    function addTransaction(e) {
+      e.preventDefault();
+
+      const transaction = {
+        id: Date.now(),
+        text: text.value,
+        amount: +amount.value
+      };
+
+      transactions.push(transaction);
+      updateLocalStorage();
+      render();
+
+      text.value = '';
+      amount.value = '';
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      updateLocalStorage();
+      render();
+    }
+
+    function render() {
+      list.innerHTML = '';
+
+      transactions.forEach(t => {
+        const li = document.createElement('li');
+        li.classList.add(t.amount > 0 ? 'income' : 'expense');
+
+        li.innerHTML = `
+          ${t.text} 
+          <span>₱${t.amount}</span>
+          <button onclick="deleteTransaction(${t.id})">x</button>
+        `;
+
+        list.appendChild(li);
+      });
+
+      const amounts = transactions.map(t => t.amount);
+      const total = amounts.reduce((acc, val) => acc + val, 0);
+      const inc = amounts.filter(a => a > 0).reduce((acc, val) => acc + val, 0);
+      const exp = amounts.filter(a => a < 0).reduce((acc, val) => acc + val, 0);
+
+      balance.textContent = total.toFixed(2);
+      income.textContent = inc.toFixed(2);
+      expense.textContent = Math.abs(exp).toFixed(2);
+    }
+
+    form.addEventListener('submit', addTransaction);
+    render();
+  </script>
+
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #287a40;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .balance {
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      background: #ff5151;
+      padding: 10px;
+      margin-bottom: 20px;
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .list li {
+      background: #0beb28;
+      padding: 10px;
+      margin: 5px 0;
+      display: flex;
+      justify-content: space-between;
+      border-right: 5px solid;
+    }
+
+    .income { border-color: green; }
+    .expense { border-color: rgb(33, 235, 110); }
+
+    button {
+      cursor: pointer;
+    }
+
+    form input, form button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+    }
+  </style>
+
+</body>
+</html>

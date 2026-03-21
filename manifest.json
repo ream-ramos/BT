@@ -1,20 +1,20 @@
 {
-  "name": "Budget Tracker",
-  "short_name": "Budget Tracker",
-  "start_url": "/index.html",
+  "name": "BudgetTracker App",
+  "short_name": "BudGetTrack",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#4CAF50",
-  "orientation": "portrait",
+  "background_color": "#8d448d",
+  "theme_color": "#8d448d",
   "icons": [
     {
-      "src": "budget.png",
+      "src": "/budget.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "budget1.png",
-      "sizes": "511x511",
+      "src": "/budget1.png",
+      "sizes": "512x512",
       "type": "image/png"
     }
   ]
